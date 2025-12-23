@@ -34,7 +34,8 @@ fiergewinnt-ai/
 ├── docs/                          # Project documentation
 │   ├── STRUCTURE.md              # This file - project overview and structure
 │   ├── plan/                     # Development planning
-│   │   └── PLAN.md               # Development workflow and milestones
+│   │   ├── PLAN.md               # Development workflow and milestones
+│   │   └── connect_four_environment.md  # Connect Four environment implementation plan
 │   ├── ( ALGORITHMS.md )         # RL algorithm implementations and comparisons
 │   └── ( EXPERIMENTS.md )        # Training logs, results, and insights
 │
@@ -107,7 +108,7 @@ fiergewinnt-ai/
 │
 ├── pyproject.toml               # uv/pip dependency management
 ├── ( README.md )                # Project introduction
-└── ( .gitignore )
+└── .gitignore
 ```
 
 ---
@@ -116,15 +117,16 @@ fiergewinnt-ai/
 
 ### 1. Environment (`src/envs/`)
 
-**Purpose**: Implement Connect Four game logic compatible with PettingZoo/Gymnasium APIs.
+**Purpose**: Implement Connect Four game logic compatible with PettingZoo AEC API.
 
-**Rationale**: Using standard RL environment interfaces ensures:
-- Compatibility with existing RL libraries
-- Easy integration with future tools (RLlib)
+**Rationale**: Using PettingZoo's standard interface ensures:
+- Natural fit for turn-based two-player games
+- Support for both multi-agent and self-play training
 - Clean separation between game logic and training
+- Future compatibility with multi-agent RL tools
 
 **Implementation**:
-- ( connect_four.py ): Complete environment with embedded game logic, providing PettingZoo AEC API and Gymnasium interface
+- ( connect_four.py ): Complete environment with embedded game logic, providing PettingZoo AEC API
 
 ### 2. Agents (`src/agents/`)
 
@@ -175,8 +177,7 @@ This separation allows systematic architecture comparison.
 ## Technology Stack
 
 ### Core Dependencies
-- **pettingzoo**: Multi-agent RL environment standard
-- **gymnasium**: Single-agent RL environment interface
+- **pettingzoo**: Multi-agent RL environment standard (includes gymnasium.spaces for observation/action spaces)
 - **torch**: Neural network implementation
 - **numpy**: Numerical operations
 
