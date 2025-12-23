@@ -2,10 +2,10 @@
 
 ## Development Workflow
 
-### Phase 1: Foundation (Current)
+### Phase 1: Foundation (Complete)
 1. [x] Implement Connect Four environment
 2. [x] Create random and simple heuristic baseline agents
-3. [ ] Build console UI for manual testing
+3. [x] Build console UI for manual testing
 
 ### Phase 2: Initial RL
 1. [ ] Implement DQN with feedforward network

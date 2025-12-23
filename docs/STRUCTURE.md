@@ -76,10 +76,10 @@ fiergewinnt-ai/
 │   │   ├── ( population.py )    # Population-based training
 │   │   └── ( evaluator.py )     # Agent evaluation and benchmarking
 │   │
-│   ├── ( ui/ )                   # User interfaces
-│   │   ├── ( __init__.py )
-│   │   ├── ( console.py )       # Console-based game interface
-│   │   └── ( graphics.py )      # [Future] Graphical UI
+│   ├── ui/                       # User interfaces
+│   │   ├── __init__.py
+│   │   ├── console.py            # Console-based game interface with HumanAgent, ConsoleGame, and play_interactive
+│   │   └── ( graphics.py )       # [Future] Graphical UI
 │   │
 │   └── ( utils/ )                # Utility functions
 │       ├── ( __init__.py )
@@ -101,14 +101,15 @@ fiergewinnt-ai/
 │   ├── __init__.py
 │   ├── test_env.py               # Connect Four environment tests
 │   ├── test_agents.py            # Baseline agent tests
+│   ├── test_console.py           # Console UI tests
 │   └── ( test_training.py )
 │
 ├── scripts/                      # Executable scripts
 │   ├── demo_env.py               # Environment demonstration
 │   ├── demo_agents.py            # Agent demonstration and tournaments
-│   ├── ( train.py )             # Main training script
-│   ├── ( play.py )              # Play against trained agent
-│   └── ( tournament.py )        # Run agent tournaments
+│   ├── play.py                   # Interactive play against AI agents
+│   ├── ( train.py )              # Main training script
+│   └── ( tournament.py )         # Run agent tournaments
 │
 ├── pyproject.toml               # uv/pip dependency management
 ├── ( README.md )                # Project introduction
