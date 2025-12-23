@@ -39,12 +39,12 @@ fiergewinnt-ai/
 │   ├── ( ALGORITHMS.md )         # RL algorithm implementations and comparisons
 │   └── ( EXPERIMENTS.md )        # Training logs, results, and insights
 │
-├── ( src/ )                      # Main source code
-│   ├── ( __init__.py )
+├── src/                          # Main source code
+│   ├── __init__.py
 │   │
-│   ├── ( envs/ )                 # Game environment implementations
-│   │   ├── ( __init__.py )
-│   │   └── ( connect_four.py )  # PettingZoo/Gymnasium compatible environment with core game rules and state management
+│   ├── envs/                     # Game environment implementations
+│   │   ├── __init__.py
+│   │   └── connect_four.py      # PettingZoo/Gymnasium compatible environment with core game rules and state management
 │   │
 │   ├── ( agents/ )               # RL agent implementations
 │   │   ├── ( __init__.py )
@@ -96,8 +96,9 @@ fiergewinnt-ai/
 │   ├── ( models/ )              # Saved model checkpoints
 │   └── ( logs/ )                # Training logs and metrics
 │
-├── ( tests/ )                    # Unit and integration tests
-│   ├── ( test_env.py )
+├── tests/                        # Unit and integration tests
+│   ├── __init__.py
+│   ├── test_env.py               # Connect Four environment tests
 │   ├── ( test_agents.py )
 │   └── ( test_training.py )
 │
@@ -126,7 +127,7 @@ fiergewinnt-ai/
 - Future compatibility with multi-agent RL tools
 
 **Implementation**:
-- ( connect_four.py ): Complete environment with embedded game logic, providing PettingZoo AEC API
+- connect_four.py: Complete environment with embedded game logic, providing PettingZoo AEC API
 
 ### 2. Agents (`src/agents/`)
 
