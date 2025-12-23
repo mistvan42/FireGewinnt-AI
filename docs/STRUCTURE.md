@@ -46,9 +46,11 @@ fiergewinnt-ai/
 │   │   ├── __init__.py
 │   │   └── connect_four.py      # PettingZoo/Gymnasium compatible environment with core game rules and state management
 │   │
-│   ├── ( agents/ )               # RL agent implementations
-│   │   ├── ( __init__.py )
-│   │   ├── ( base_agent.py )    # Abstract base class for all agents
+│   ├── agents/                   # Agent implementations
+│   │   ├── __init__.py
+│   │   ├── base_agent.py        # Abstract base class for all agents
+│   │   ├── random_agent.py      # Baseline random player
+│   │   ├── heuristic_agent.py   # Simple rule-based baseline player
 │   │   ├── ( dqn/ )
 │   │   │   ├── ( __init__.py )
 │   │   │   ├── ( agent.py )     # DQN agent implementation
@@ -56,11 +58,10 @@ fiergewinnt-ai/
 │   │   ├── ( ppo/ )
 │   │   │   ├── ( __init__.py )
 │   │   │   └── ( agent.py )     # PPO agent implementation
-│   │   ├── ( evolutionary/ )
-│   │   │   ├── ( __init__.py )
-│   │   │   ├── ( genetic.py )   # Genetic algorithm
-│   │   │   └── ( neat_agent.py ) # NEAT implementation
-│   │   └── ( random_agent.py )  # Baseline random player
+│   │   └── ( evolutionary/ )
+│   │       ├── ( __init__.py )
+│   │       ├── ( genetic.py )   # Genetic algorithm
+│   │       └── ( neat_agent.py ) # NEAT implementation
 │   │
 │   ├── ( networks/ )             # Neural network architectures
 │   │   ├── ( __init__.py )
@@ -99,10 +100,12 @@ fiergewinnt-ai/
 ├── tests/                        # Unit and integration tests
 │   ├── __init__.py
 │   ├── test_env.py               # Connect Four environment tests
-│   ├── ( test_agents.py )
+│   ├── test_agents.py            # Baseline agent tests
 │   └── ( test_training.py )
 │
-├── ( scripts/ )                  # Executable scripts
+├── scripts/                      # Executable scripts
+│   ├── demo_env.py               # Environment demonstration
+│   ├── demo_agents.py            # Agent demonstration and tournaments
 │   ├── ( train.py )             # Main training script
 │   ├── ( play.py )              # Play against trained agent
 │   └── ( tournament.py )        # Run agent tournaments

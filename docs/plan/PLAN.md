@@ -4,7 +4,7 @@
 
 ### Phase 1: Foundation (Current)
 1. [x] Implement Connect Four environment
-2. [ ] Create random and simple heuristic baseline agents
+2. [x] Create random and simple heuristic baseline agents
 3. [ ] Build console UI for manual testing
 
 ### Phase 2: Initial RL
