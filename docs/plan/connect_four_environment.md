@@ -488,65 +488,65 @@ def test_random_game():
 Each step should produce a testable, reviewable unit of functionality.
 
 ### Step 1: Project Setup
-- [ ] Create `src/` directory structure
-- [ ] Create `src/__init__.py` and `src/envs/__init__.py`
-- [ ] Create empty `src/envs/connect_four.py`
-- [ ] Update `pyproject.toml` with dependencies: `pettingzoo`, `numpy`, `pytest`
-- [ ] Install dependencies via `uv sync`
+- [x] Create `src/` directory structure
+- [x] Create `src/__init__.py` and `src/envs/__init__.py`
+- [x] Create empty `src/envs/connect_four.py`
+- [x] Update `pyproject.toml` with dependencies: `pettingzoo`, `numpy`, `pytest`
+- [x] Install dependencies via `uv sync`
 
-**Verification**: Can import the module structure without errors.
+**Verification**: ✅ Can import the module structure without errors.
 
 ### Step 2: Core Game Logic (Internal Methods)
-- [ ] Implement board initialization in `ConnectFourEnv.__init__()`
-- [ ] Implement `is_valid_move(column)`
-- [ ] Implement `make_move(column)` with gravity logic
-- [ ] Implement `_count_direction()` helper
-- [ ] Implement `check_win(row, col)` with directional checking
-- [ ] Implement `is_draw()`
+- [x] Implement board initialization in `ConnectFourEnv.__init__()`
+- [x] Implement `is_valid_move(column)`
+- [x] Implement `make_move(column)` with gravity logic
+- [x] Implement `_count_direction()` helper
+- [x] Implement `check_win(row, col)` with directional checking
+- [x] Implement `is_draw()`
 
-**Verification**: Write unit tests for each method; verify win detection in all 4 directions.
+**Verification**: ✅ Unit tests written for each method; win detection verified in all 4 directions.
 
 ### Step 3: PettingZoo AEC Interface
-- [ ] Implement `ConnectFourEnv` class inheriting from `AECEnv`
-- [ ] Define `metadata`, `observation_spaces`, `action_spaces`
-- [ ] Implement `reset(seed, options)`
-- [ ] Implement `observe(agent)`
-- [ ] Implement `step(action)` with reward assignment
-- [ ] Implement `action_mask()`
-- [ ] Add `_get_opponent()` helper
+- [x] Implement `ConnectFourEnv` class inheriting from `AECEnv`
+- [x] Define `metadata`, `observation_spaces`, `action_spaces`
+- [x] Implement `reset(seed, options)`
+- [x] Implement `observe(agent)`
+- [x] Implement `step(action)` with reward assignment
+- [x] Implement `action_mask()`
+- [x] Add `_get_opponent()` helper
 
 **Verification**:
-- Run PettingZoo API test: `from pettingzoo.test import api_test; api_test(ConnectFourEnv())`
-- Manually play a scripted game, verify state transitions
+- ✅ PettingZoo API test passes
+- ✅ Scripted games work correctly, state transitions verified
 
 ### Step 4: Rendering
-- [ ] Implement `_render_ansi()` method
-- [ ] Implement `render()` dispatching logic
-- [ ] Test rendering at various game states
+- [x] Implement `_render_ansi()` method
+- [x] Implement `render()` dispatching logic
+- [x] Test rendering at various game states
 
-**Verification**: Visual inspection of rendered boards; compare against expected output.
+**Verification**: ✅ Visual inspection confirmed; rendering works correctly at all game states.
 
 ### Step 5: Comprehensive Testing
-- [ ] Create `tests/test_env.py`
-- [ ] Write tests for initial state
-- [ ] Write tests for move validation and placement
-- [ ] Write tests for horizontal, vertical, and diagonal wins
-- [ ] Write tests for draw detection
-- [ ] Write tests for invalid move handling
-- [ ] Write tests for action masking
-- [ ] Write integration tests (PettingZoo API compliance, full games, random games)
-- [ ] Run full test suite with `pytest`
+- [x] Create `tests/test_env.py`
+- [x] Write tests for initial state
+- [x] Write tests for move validation and placement
+- [x] Write tests for horizontal, vertical, and diagonal wins
+- [x] Write tests for draw detection
+- [x] Write tests for invalid move handling
+- [x] Write tests for action masking
+- [x] Write integration tests (PettingZoo API compliance, full games, random games)
+- [x] Run full test suite with `pytest`
 
-**Verification**: All tests pass; 100% coverage of game logic.
+**Verification**: ✅ All 17 tests pass; comprehensive coverage of game logic.
 
 ### Step 6: Documentation and Polish
-- [ ] Add docstrings to all public methods
-- [ ] Add type hints throughout
-- [ ] Update `src/envs/__init__.py` to export `ConnectFourEnv`
-- [ ] Update `docs/STRUCTURE.md` to remove `( )` markers from implemented components
-- [ ] Create example usage script in `scripts/` (optional, for manual testing)
+- [x] Add docstrings to all public methods
+- [x] Add type hints throughout
+- [x] Update `src/envs/__init__.py` to export `ConnectFourEnv`
+- [x] Update `docs/STRUCTURE.md` to remove `( )` markers from implemented components
+- [x] Create example usage script in `scripts/` (optional, for manual testing)
 
-**Verification**: Code is documented; imports work cleanly; documentation is updated.
+**Verification**: ✅ Code is fully documented; imports work cleanly; documentation updated.
 
 ---
 

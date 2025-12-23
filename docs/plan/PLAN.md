@@ -3,29 +3,29 @@
 ## Development Workflow
 
 ### Phase 1: Foundation (Current)
-1. Implement Connect Four environment
-2. Create random and simple heuristic baseline agents
-3. Build console UI for manual testing
+1. [x] Implement Connect Four environment
+2. [ ] Create random and simple heuristic baseline agents
+3. [ ] Build console UI for manual testing
 
 ### Phase 2: Initial RL
-1. Implement DQN with feedforward network
-2. Set up training infrastructure (self-play)
-3. Establish evaluation metrics
+1. [ ] Implement DQN with feedforward network
+2. [ ] Set up training infrastructure (self-play)
+3. [ ] Establish evaluation metrics
 
 ### Phase 3: Algorithm Expansion
-1. Add PPO implementation
-2. Implement evolutionary approaches
-3. Compare learning curves and final performance
+1. [ ] Add PPO implementation
+2. [ ] Implement evolutionary approaches
+3. [ ] Compare learning curves and final performance
 
 ### Phase 4: Architecture Experiments
-1. Implement CNN and transformer variants
-2. Test architecture impact on sample efficiency
-3. Document findings
+1. [ ] Implement CNN and transformer variants
+2. [ ] Test architecture impact on sample efficiency
+3. [ ] Document findings
 
 ### Phase 5: Polish
-1. Graphical UI
-2. Tournament system
-3. Comprehensive documentation of results
+1. [ ] Graphical UI
+2. [ ] Tournament system
+3. [ ] Comprehensive documentation of results
 
 ---
 
