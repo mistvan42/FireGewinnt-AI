@@ -84,26 +84,26 @@ update(state, action, reward, next_state, done):
 Progressive implementation with testable milestones:
 
 ### Step 1: Networks
-- [ ] Create `src/networks/` directory
-- [ ] Implement `QNetwork` abstract base class
-- [ ] Implement `FeedforwardQNetwork`
-- [ ] Test forward pass with single state and batches
+- [x] Create `src/networks/` directory
+- [x] Implement `QNetwork` abstract base class
+- [x] Implement `FeedforwardQNetwork`
+- [x] Test forward pass with single state and batches
 
 ### Step 2: Replay Buffer
-- [ ] Create `src/agents/dqn/` directory
-- [ ] Implement `ReplayBuffer` with push/sample methods
-- [ ] Test circular buffer behavior and batch sampling
+- [x] Create `src/agents/dqn/` directory
+- [x] Implement `ReplayBuffer` with push/sample methods
+- [x] Test circular buffer behavior and batch sampling
 
 ### Step 3: DQN Agent (Action Selection)
-- [ ] Implement `DQNAgent.__init__()` with networks and buffer
-- [ ] Implement `select_action()` with epsilon-greedy
-- [ ] Test action masking for invalid moves
+- [x] Implement `DQNAgent.__init__()` with networks and buffer
+- [x] Implement `select_action()` with epsilon-greedy
+- [x] Test action masking for invalid moves
 
 ### Step 4: DQN Agent (Learning)
-- [ ] Implement `update()` to store transitions and trigger learning
-- [ ] Implement `_train_step()` with Bellman update
-- [ ] Implement target network synchronization
-- [ ] Test on toy problem (loss should decrease)
+- [x] Implement `update()` to store transitions and trigger learning
+- [x] Implement `_train_step()` with Bellman update
+- [x] Implement target network synchronization
+- [x] Test on toy problem (loss should decrease)
 
 ## Common Issues
 

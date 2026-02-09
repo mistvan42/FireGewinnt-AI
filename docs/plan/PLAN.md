@@ -8,7 +8,7 @@
 3. [x] Build console UI for manual testing
 
 ### Phase 2: Initial RL
-1. [ ] Implement DQN with feedforward network (see [dqn_implementation.md](dqn_implementation.md))
+1. [x] Implement DQN with feedforward network (see [dqn_implementation.md](dqn_implementation.md))
 2. [ ] Set up training infrastructure (self-play)
 3. [ ] Establish evaluation metrics
 

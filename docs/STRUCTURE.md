@@ -51,10 +51,10 @@ fiergewinnt-ai/
 │   │   ├── base_agent.py        # Abstract base class for all agents
 │   │   ├── random_agent.py      # Baseline random player
 │   │   ├── heuristic_agent.py   # Simple rule-based baseline player
-│   │   ├── ( dqn/ )
-│   │   │   ├── ( __init__.py )
-│   │   │   ├── ( agent.py )     # DQN agent implementation
-│   │   │   └── ( replay_buffer.py ) # Experience replay
+│   │   ├── dqn/
+│   │   │   ├── __init__.py
+│   │   │   ├── agent.py         # DQN agent implementation
+│   │   │   └── replay_buffer.py # Experience replay
 │   │   ├── ( ppo/ )
 │   │   │   ├── ( __init__.py )
 │   │   │   └── ( agent.py )     # PPO agent implementation
@@ -63,9 +63,10 @@ fiergewinnt-ai/
 │   │       ├── ( genetic.py )   # Genetic algorithm
 │   │       └── ( neat_agent.py ) # NEAT implementation
 │   │
-│   ├── ( networks/ )             # Neural network architectures
-│   │   ├── ( __init__.py )
-│   │   ├── ( feedforward.py )   # Simple MLP networks
+│   ├── networks/                  # Neural network architectures
+│   │   ├── __init__.py
+│   │   ├── q_network.py          # Abstract Q-network base class
+│   │   ├── feedforward.py        # Simple MLP networks
 │   │   ├── ( convolutional.py ) # CNN for board patterns
 │   │   └── ( transformer.py )   # Attention-based architecture
 │   │
@@ -102,6 +103,9 @@ fiergewinnt-ai/
 │   ├── test_env.py               # Connect Four environment tests
 │   ├── test_agents.py            # Baseline agent tests
 │   ├── test_console.py           # Console UI tests
+│   ├── test_networks.py          # Neural network tests
+│   ├── test_replay_buffer.py     # Replay buffer tests
+│   ├── test_dqn_agent.py         # DQN agent tests
 │   └── ( test_training.py )
 │
 ├── scripts/                      # Executable scripts
