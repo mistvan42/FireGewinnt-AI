@@ -10,7 +10,8 @@
 ### Phase 2: Initial RL
 1. [x] Implement DQN with feedforward network (see [dqn_implementation.md](phase2/dqn_implementation.md))
 2. [x] Set up training infrastructure (self-play) (see [training_infrastructure.md](phase2/training_infrastructure.md))
-3. [ ] Establish evaluation metrics
+3. [x] Establish evaluation metrics (see [evaluation_metrics.md](phase2/evaluation_metrics.md))
+4. [x] Fix DQN training instability — Double DQN, grad clipping, Huber loss, LR, target Q clamp (see [dqn_stability.md](phase2/dqn_stability.md))
 
 ### Phase 3: Algorithm Expansion
 1. [ ] Add PPO implementation

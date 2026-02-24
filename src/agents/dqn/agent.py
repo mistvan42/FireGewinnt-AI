@@ -5,6 +5,7 @@ import numpy as np
 from numpy.typing import NDArray
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 import torch.optim as optim
 
 from ..base_agent import BaseAgent
@@ -24,14 +25,14 @@ class DQNAgent(BaseAgent):
         self,
         q_network: QNetwork,
         name: str = "dqn",
-        learning_rate: float = 1e-3,
+        learning_rate: float = 1e-4,
         gamma: float = 0.99,
         epsilon_start: float = 1.0,
         epsilon_end: float = 0.01,
-        epsilon_decay: float = 0.995,
+        epsilon_decay: float = 0.9992,
         buffer_capacity: int = 10000,
         batch_size: int = 32,
-        target_update_freq: int = 100,
+        target_update_freq: int = 1000,
         device: Optional[str] = None,
     ):
         """
@@ -62,7 +63,6 @@ class DQNAgent(BaseAgent):
         self.target_network.eval()
 
         self.optimizer = optim.Adam(self.q_network.parameters(), lr=learning_rate)
-        self.loss_fn = nn.MSELoss()
 
         self.replay_buffer = ReplayBuffer(buffer_capacity)
 
@@ -169,14 +169,16 @@ class DQNAgent(BaseAgent):
         current_q = current_q_values.gather(1, actions.unsqueeze(1)).squeeze(1)
 
         with torch.no_grad():
-            next_q_values = self.target_network(next_states)
-            max_next_q = next_q_values.max(1)[0]
-            target_q = rewards + self.gamma * max_next_q * (1 - dones)
+            # Double DQN: online net selects action, target net evaluates it
+            best_actions = self.q_network(next_states).argmax(1)
+            next_q = self.target_network(next_states).gather(1, best_actions.unsqueeze(1)).squeeze(1)
+            target_q = (rewards + self.gamma * next_q * (1 - dones)).clamp(-1.5, 1.5)
 
-        loss = self.loss_fn(current_q, target_q)
+        loss = F.smooth_l1_loss(current_q, target_q)
 
         self.optimizer.zero_grad()
         loss.backward()
+        torch.nn.utils.clip_grad_norm_(self.q_network.parameters(), max_norm=10.0)
         self.optimizer.step()
 
         return loss.item()
