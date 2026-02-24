@@ -70,10 +70,9 @@ fiergewinnt-ai/
 │   │   ├── ( convolutional.py ) # CNN for board patterns
 │   │   └── ( transformer.py )   # Attention-based architecture
 │   │
-│   ├── ( training/ )             # Training infrastructure
-│   │   ├── ( __init__.py )
-│   │   ├── ( trainer.py )       # Main training loop orchestrator
-│   │   ├── ( self_play.py )     # Self-play training logic
+│   ├── training/                 # Training infrastructure
+│   │   ├── __init__.py
+│   │   ├── trainer.py           # SelfPlayTrainer: self-play loop, eval, checkpointing
 │   │   ├── ( population.py )    # Population-based training
 │   │   └── ( evaluator.py )     # Agent evaluation and benchmarking
 │   │
@@ -82,8 +81,9 @@ fiergewinnt-ai/
 │   │   ├── console.py            # Console-based game interface with HumanAgent, ConsoleGame, and play_interactive
 │   │   └── ( graphics.py )       # [Future] Graphical UI
 │   │
-│   └── ( utils/ )                # Utility functions
-│       ├── ( __init__.py )
+│   └── utils/                    # Utility functions
+│       ├── __init__.py
+│       ├── obs_utils.py         # normalize_obs: symmetric board representation
 │       ├── ( logging_utils.py ) # Training metrics and logging
 │       ├── ( checkpoint_utils.py ) # Model saving/loading
 │       └── ( config_utils.py )  # Configuration management
@@ -93,10 +93,8 @@ fiergewinnt-ai/
 │   ├── ( dqn.yaml )             # DQN-specific settings
 │   └── ( ppo.yaml )             # PPO-specific settings
 │
-├── ( experiments/ )              # Experiment outputs
-│   ├── ( runs/ )                # Training run artifacts
-│   ├── ( models/ )              # Saved model checkpoints
-│   └── ( logs/ )                # Training logs and metrics
+├── experiments/                  # Experiment outputs
+│   └── runs/                    # Training runs: {timestamp}/training.log + checkpoints/
 │
 ├── tests/                        # Unit and integration tests
 │   ├── __init__.py
@@ -112,7 +110,7 @@ fiergewinnt-ai/
 │   ├── demo_env.py               # Environment demonstration
 │   ├── demo_agents.py            # Agent demonstration and tournaments
 │   ├── play.py                   # Interactive play against AI agents
-│   ├── ( train.py )              # Main training script
+│   ├── train.py                  # DQN self-play training entry point
 │   └── ( tournament.py )         # Run agent tournaments
 │
 ├── pyproject.toml               # uv/pip dependency management

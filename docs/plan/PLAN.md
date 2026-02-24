@@ -8,8 +8,8 @@
 3. [x] Build console UI for manual testing
 
 ### Phase 2: Initial RL
-1. [x] Implement DQN with feedforward network (see [dqn_implementation.md](dqn_implementation.md))
-2. [ ] Set up training infrastructure (self-play)
+1. [x] Implement DQN with feedforward network (see [dqn_implementation.md](phase2/dqn_implementation.md))
+2. [x] Set up training infrastructure (self-play) (see [training_infrastructure.md](phase2/training_infrastructure.md))
 3. [ ] Establish evaluation metrics
 
 ### Phase 3: Algorithm Expansion
