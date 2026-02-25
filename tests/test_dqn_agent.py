@@ -2,7 +2,6 @@
 
 import numpy as np
 import torch
-import pytest
 from src.agents.dqn import DQNAgent
 from src.networks import FeedforwardQNetwork
 from src.envs.connect_four import ConnectFourEnv
@@ -20,7 +19,7 @@ class TestDQNAgentInitialization:
         assert agent.gamma == 0.99
         assert agent.epsilon == 1.0
         assert agent.epsilon_end == 0.01
-        assert agent.batch_size == 32
+        assert agent.batch_size == 128
 
     def test_initialization_custom(self):
         """DQN agent initializes with custom parameters."""
@@ -137,8 +136,8 @@ class TestDQNAgentActionSelection:
         # Train network briefly to make it discriminative
         for _ in range(10):
             agent.q_network.train()
-            s1_tensor = torch.tensor(state1, dtype=torch.float32)
-            s2_tensor = torch.tensor(state2, dtype=torch.float32)
+            s1_tensor = torch.tensor(state1, dtype=torch.float32, device=agent.device)
+            s2_tensor = torch.tensor(state2, dtype=torch.float32, device=agent.device)
 
             q1 = agent.q_network(s1_tensor)
             q2 = agent.q_network(s2_tensor)
@@ -349,52 +348,10 @@ class TestDQNAgentLearning:
             late_avg = np.mean(losses[-10:])
             assert late_avg < early_avg
 
-    def test_epsilon_decay_on_done(self):
-        """Epsilon decays when episode ends."""
-        q_network = FeedforwardQNetwork()
-        agent = DQNAgent(q_network, epsilon_start=1.0, epsilon_decay=0.9)
-
-        initial_epsilon = agent.epsilon
-
-        state = np.zeros((6, 7), dtype=np.int8)
-        agent.update(state, 0, 0.0, state, done=True)
-
-        assert agent.epsilon < initial_epsilon
-        assert agent.epsilon == pytest.approx(initial_epsilon * 0.9)
-
-    def test_epsilon_does_not_decay_during_episode(self):
-        """Epsilon stays constant during episode."""
-        q_network = FeedforwardQNetwork()
-        agent = DQNAgent(q_network, epsilon_start=1.0, epsilon_decay=0.9)
-
-        initial_epsilon = agent.epsilon
-
-        state = np.zeros((6, 7), dtype=np.int8)
-        agent.update(state, 0, 0.0, state, done=False)
-
-        assert agent.epsilon == initial_epsilon
-
-    def test_epsilon_stops_at_minimum(self):
-        """Epsilon doesn't go below epsilon_end."""
-        q_network = FeedforwardQNetwork()
-        agent = DQNAgent(
-            q_network,
-            epsilon_start=0.1,
-            epsilon_end=0.05,
-            epsilon_decay=0.5
-        )
-
-        state = np.zeros((6, 7), dtype=np.int8)
-
-        for _ in range(10):
-            agent.update(state, 0, 0.0, state, done=True)
-
-        assert agent.epsilon >= agent.epsilon_end
-
     def test_target_network_updates_periodically(self):
         """Target network synchronizes at specified frequency."""
         q_network = FeedforwardQNetwork()
-        agent = DQNAgent(q_network, target_update_freq=5, batch_size=1)
+        agent = DQNAgent(q_network, target_update_freq=5, batch_size=1, train_freq=1, gradient_steps=1)
 
         state = np.zeros((6, 7), dtype=np.int8)
 
@@ -481,7 +438,7 @@ class TestDQNAgentLearning:
     def test_learning_with_terminal_states(self):
         """Terminal states have zero future reward."""
         q_network = FeedforwardQNetwork(hidden_sizes=(16,))
-        agent = DQNAgent(q_network, gamma=0.99, batch_size=4)
+        agent = DQNAgent(q_network, gamma=0.99, batch_size=4, train_freq=1, gradient_steps=1)
 
         state = np.zeros((6, 7), dtype=np.int8)
         next_state = np.ones((6, 7), dtype=np.int8)

@@ -2,7 +2,6 @@
 
 from typing import Tuple
 import numpy as np
-from numpy.typing import NDArray
 import torch
 
 
@@ -10,49 +9,37 @@ class ReplayBuffer:
     """
     Circular buffer storing experience transitions for off-policy RL.
 
-    Stores (state, action, reward, next_state, done) tuples and provides
-    random sampling for breaking temporal correlations in training.
+    Pre-allocates five contiguous numpy arrays (one per field) at construction
+    time. Sampling is a single vectorized numpy fancy-index slice per field,
+    wrapped with torch.from_numpy() — no per-sample Python overhead or
+    intermediate list objects.
     """
 
     def __init__(self, capacity: int):
-        """
-        Initialize replay buffer.
-
-        Args:
-            capacity: Maximum number of transitions to store
-        """
         self.capacity = capacity
-        self.buffer = []
-        self.position = 0
+        self._states      = np.zeros((capacity, 6, 7), dtype=np.float32)
+        self._actions     = np.zeros(capacity, dtype=np.int64)
+        self._rewards     = np.zeros(capacity, dtype=np.float32)
+        self._next_states = np.zeros((capacity, 6, 7), dtype=np.float32)
+        self._dones       = np.zeros(capacity, dtype=np.float32)
+        self._pos  = 0
+        self._size = 0
 
     def push(
         self,
-        state: NDArray[np.int8],
+        state: np.ndarray,
         action: int,
         reward: float,
-        next_state: NDArray[np.int8],
-        done: bool
+        next_state: np.ndarray,
+        done: bool,
     ) -> None:
-        """
-        Add transition to buffer.
-
-        Uses FIFO eviction when buffer is full (circular buffer behavior).
-
-        Args:
-            state: Current board state (6, 7)
-            action: Action taken (0-6)
-            reward: Reward received
-            next_state: Resulting board state (6, 7)
-            done: Whether episode terminated
-        """
-        transition = (state, action, reward, next_state, done)
-
-        if len(self.buffer) < self.capacity:
-            self.buffer.append(transition)
-        else:
-            self.buffer[self.position] = transition
-
-        self.position = (self.position + 1) % self.capacity
+        self._states[self._pos]      = state
+        self._actions[self._pos]     = action
+        self._rewards[self._pos]     = reward
+        self._next_states[self._pos] = next_state
+        self._dones[self._pos]       = done
+        self._pos  = (self._pos + 1) % self.capacity
+        self._size = min(self._size + 1, self.capacity)
 
     def sample(
         self, batch_size: int
@@ -60,30 +47,17 @@ class ReplayBuffer:
         """
         Sample random batch of transitions.
 
-        Args:
-            batch_size: Number of transitions to sample
-
         Returns:
-            Tuple of tensors (states, actions, rewards, next_states, dones):
-            - states: shape (batch_size, 6, 7)
-            - actions: shape (batch_size,)
-            - rewards: shape (batch_size,)
-            - next_states: shape (batch_size, 6, 7)
-            - dones: shape (batch_size,)
+            Tuple of tensors (states, actions, rewards, next_states, dones)
         """
-        indices = np.random.choice(len(self.buffer), batch_size, replace=False)
-        batch = [self.buffer[i] for i in indices]
-
-        states, actions, rewards, next_states, dones = zip(*batch)
-
+        indices = np.random.choice(self._size, batch_size, replace=False)
         return (
-            torch.tensor(np.array(states), dtype=torch.float32),
-            torch.tensor(actions, dtype=torch.long),
-            torch.tensor(rewards, dtype=torch.float32),
-            torch.tensor(np.array(next_states), dtype=torch.float32),
-            torch.tensor(dones, dtype=torch.float32),
+            torch.from_numpy(self._states[indices]),
+            torch.from_numpy(self._actions[indices]),
+            torch.from_numpy(self._rewards[indices]),
+            torch.from_numpy(self._next_states[indices]),
+            torch.from_numpy(self._dones[indices]),
         )
 
     def __len__(self) -> int:
-        """Return current buffer size."""
-        return len(self.buffer)
+        return self._size

@@ -9,6 +9,7 @@ from src.agents import RandomAgent, HeuristicAgent
 from src.agents.base_agent import BaseAgent
 from src.agents.dqn.agent import DQNAgent
 from src.envs.connect_four import ConnectFourEnv
+from src.utils.metrics_utils import MetricsTracker
 from src.utils.obs_utils import normalize_obs
 
 
@@ -22,6 +23,12 @@ class SelfPlayTrainer:
     Transitions are deferred by one full round: player_1's "next state" is the
     board after player_2 responds (and vice versa). Terminal transitions receive
     the final game reward; intermediate ones receive 0.
+
+    Epsilon schedule uses a two-phase floor:
+      - While replay buffer is filling: epsilon >= explore_floor (default 0.2)
+      - Once buffer is full: epsilon >= agent.epsilon_end
+    This ensures the agent explores meaningfully before the buffer contains
+    enough diverse experience for stable learning.
     """
 
     def __init__(
@@ -32,6 +39,7 @@ class SelfPlayTrainer:
         eval_freq: int = 100,
         checkpoint_freq: int = 500,
         n_eval: int = 50,
+        explore_floor: float = 0.2,
     ):
         self.agent = agent
         self.env = env
@@ -39,14 +47,19 @@ class SelfPlayTrainer:
         self.eval_freq = eval_freq
         self.checkpoint_freq = checkpoint_freq
         self.n_eval = n_eval
+        self.explore_floor = explore_floor
         self._best_heuristic_wr = 0.0
         self._eval_opponents = {"random": RandomAgent(), "heuristic": HeuristicAgent()}
         self._log_path = os.path.join(checkpoint_dir, "training.log")
+        self.metrics = MetricsTracker(checkpoint_dir)
 
     def train(self, num_episodes: int) -> None:
         os.makedirs(os.path.join(self.checkpoint_dir, "checkpoints"), exist_ok=True)
 
         losses = []
+        wins_turns: list[float] = []
+        losses_turns: list[float] = []
+
         header = f"Training {num_episodes} episodes → {self.checkpoint_dir}"
         print(header)
         with open(self._log_path, "w") as f:
@@ -56,16 +69,34 @@ class SelfPlayTrainer:
             metrics = self._run_episode()
             if metrics["avg_loss"] > 0:
                 losses.append(metrics["avg_loss"])
+            if metrics["outcome"] == "win":
+                wins_turns.append(metrics["turns"])
+            elif metrics["outcome"] == "loss":
+                losses_turns.append(metrics["turns"])
 
             if ep % self.eval_freq == 0:
                 eval_results = self._evaluate_all()
                 avg_loss = float(np.mean(losses)) if losses else 0.0
-                self._log(ep, avg_loss, metrics["epsilon"], eval_results)
+                avg_tw = float(np.mean(wins_turns)) if wins_turns else 0.0
+                avg_tl = float(np.mean(losses_turns)) if losses_turns else 0.0
+                self._log(ep, avg_loss, metrics["epsilon"], eval_results, avg_tw, avg_tl)
+                self.metrics.record_episode(ep, avg_loss, metrics["epsilon"], avg_tw, avg_tl)
+                self.metrics.record_eval(
+                    ep,
+                    eval_results["random"]["win_rate"],
+                    eval_results["random"]["draw_rate"],
+                    eval_results["heuristic"]["win_rate"],
+                    eval_results["heuristic"]["draw_rate"],
+                )
                 self._maybe_save_best(eval_results)
                 losses = []
+                wins_turns = []
+                losses_turns = []
 
             if ep % self.checkpoint_freq == 0:
                 self._save_checkpoint(ep)
+
+        self.metrics.flush()
 
     def _run_episode(self) -> dict:
         """Run one self-play game, updating the agent from both sides."""
@@ -75,6 +106,7 @@ class SelfPlayTrainer:
         last_obs: dict[str, np.ndarray] = {}
         last_action: dict[str, int] = {}
         losses = []
+        turns = 0
 
         while True:
             current = self.env.agent_selection
@@ -87,6 +119,7 @@ class SelfPlayTrainer:
             last_action[current] = action
 
             self.env.step(action)
+            turns += 1
             done = any(self.env.terminations.values())
 
             opponent = "player_2" if current == "player_1" else "player_1"
@@ -103,11 +136,6 @@ class SelfPlayTrainer:
                 del last_obs[opponent], last_action[opponent]
 
             if done:
-                # Flush all pending transitions with final rewards.
-                # Save epsilon first — update() decays it on done=True, but
-                # we want exactly one decay per episode regardless of how many
-                # terminal transitions are flushed.
-                eps_before = self.agent.epsilon
                 for player, obs in last_obs.items():
                     p_pid = 1 if player == "player_1" else 2
                     next_s = normalize_obs(self.env.observe(player), p_pid)
@@ -115,14 +143,23 @@ class SelfPlayTrainer:
                     m = self.agent.update(obs, last_action[player], reward, next_s, True)
                     if "loss" in m:
                         losses.append(m["loss"])
-                self.agent.epsilon = max(
-                    self.agent.epsilon_end, eps_before * self.agent.epsilon_decay
-                )
+
+                # Epsilon decay: two-phase floor
+                # - While buffer is filling: stay >= explore_floor for diverse data
+                # - Once buffer full: decay to epsilon_end as normal
+                buffer_full = len(self.agent.replay_buffer) >= self.agent.replay_buffer.capacity
+                min_eps = self.agent.epsilon_end if buffer_full else max(self.agent.epsilon_end, self.explore_floor)
+                self.agent.epsilon = max(min_eps, self.agent.epsilon * self.agent.epsilon_decay)
+
+                reward_p1 = self.env.rewards.get("player_1", 0.0)
+                outcome = "win" if reward_p1 > 0 else ("loss" if reward_p1 < 0 else "draw")
                 break
 
         return {
             "avg_loss": float(np.mean(losses)) if losses else 0.0,
             "epsilon": self.agent.epsilon,
+            "turns": turns,
+            "outcome": outcome,
         }
 
     def _evaluate_all(self) -> dict:
@@ -176,12 +213,21 @@ class SelfPlayTrainer:
             return "draw"
         return "loss"
 
-    def _log(self, episode: int, avg_loss: float, epsilon: float, eval_results: dict) -> None:
+    def _log(
+        self,
+        episode: int,
+        avg_loss: float,
+        epsilon: float,
+        eval_results: dict,
+        avg_turns_win: float,
+        avg_turns_loss: float,
+    ) -> None:
         wr_rand = eval_results["random"]["win_rate"]
         wr_heur = eval_results["heuristic"]["win_rate"]
         line = (
             f"Ep {episode:5d} | Loss {avg_loss:.4f} | Eps {epsilon:.3f}"
             f" | vs Random {wr_rand:.1%} | vs Heuristic {wr_heur:.1%}"
+            f" | Turns W/L {avg_turns_win:.1f}/{avg_turns_loss:.1f}"
         )
         print(line)
         with open(self._log_path, "a") as f:

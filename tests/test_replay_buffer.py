@@ -213,5 +213,5 @@ class TestReplayBuffer:
             buffer.push(state, 0, float(i), state, False)
 
         # Position should be wrapped
-        assert buffer.position == 10 % capacity
+        assert buffer._pos == 10 % capacity
         assert len(buffer) == capacity

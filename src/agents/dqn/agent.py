@@ -31,7 +31,9 @@ class DQNAgent(BaseAgent):
         epsilon_end: float = 0.01,
         epsilon_decay: float = 0.9992,
         buffer_capacity: int = 10000,
-        batch_size: int = 32,
+        batch_size: int = 128,
+        train_freq: int = 8,
+        gradient_steps: int = 1,
         target_update_freq: int = 1000,
         device: Optional[str] = None,
     ):
@@ -47,13 +49,19 @@ class DQNAgent(BaseAgent):
             epsilon_end: Minimum exploration rate
             epsilon_decay: Epsilon decay rate per episode
             buffer_capacity: Replay buffer size
-            batch_size: Training batch size
+            batch_size: Transitions sampled per training call
+            train_freq: Environment steps between training calls
+            gradient_steps: Gradient updates per training call (splits the batch)
             target_update_freq: Steps between target network updates
             device: Device for training ("cpu" or "cuda"), auto-detects if None
         """
+        assert batch_size % gradient_steps == 0, (
+            f"batch_size ({batch_size}) must be divisible by gradient_steps ({gradient_steps})"
+        )
         super().__init__(name)
 
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        self._pin_memory = self.device == "cuda"
 
         self.q_network = q_network.to(self.device)
 
@@ -71,6 +79,8 @@ class DQNAgent(BaseAgent):
         self.epsilon_end = epsilon_end
         self.epsilon_decay = epsilon_decay
         self.batch_size = batch_size
+        self.train_freq = train_freq
+        self.gradient_steps = gradient_steps
         self.target_update_freq = target_update_freq
 
         self.steps = 0
@@ -129,59 +139,71 @@ class DQNAgent(BaseAgent):
             Dictionary with training metrics (loss, etc.)
         """
         self.replay_buffer.push(state, action, reward, next_state, done)
+        self.steps += 1
 
         metrics = {}
 
-        if len(self.replay_buffer) >= self.batch_size:
-            loss = self._train_step()
-            metrics['loss'] = loss
-
-        self.steps += 1
+        if len(self.replay_buffer) >= self.batch_size and self.steps % self.train_freq == 0:
+            metrics['loss'] = self._train_step()
 
         if self.steps % self.target_update_freq == 0:
             self._update_target_network()
-
-        if done:
-            self.epsilon = max(self.epsilon_end, self.epsilon * self.epsilon_decay)
-            metrics['epsilon'] = self.epsilon
 
         return metrics
 
     def _train_step(self) -> float:
         """
-        Perform single training step using experience replay.
+        Sample one batch, transfer to GPU once, then run gradient_steps updates
+        on equal-sized sub-batches. Keeps total data-per-call fixed while
+        sustaining more GPU work per CPU→GPU transfer.
 
         Returns:
-            Training loss value
+            Mean loss across all gradient steps
         """
         states, actions, rewards, next_states, dones = self.replay_buffer.sample(
             self.batch_size
         )
 
-        states = states.to(self.device)
-        actions = actions.to(self.device)
-        rewards = rewards.to(self.device)
-        next_states = next_states.to(self.device)
-        dones = dones.to(self.device)
+        if self._pin_memory:
+            states      = states.pin_memory()
+            actions     = actions.pin_memory()
+            rewards     = rewards.pin_memory()
+            next_states = next_states.pin_memory()
+            dones       = dones.pin_memory()
+
+        states      = states.to(self.device, non_blocking=self._pin_memory)
+        actions     = actions.to(self.device, non_blocking=self._pin_memory)
+        rewards     = rewards.to(self.device, non_blocking=self._pin_memory)
+        next_states = next_states.to(self.device, non_blocking=self._pin_memory)
+        dones       = dones.to(self.device, non_blocking=self._pin_memory)
+
+        chunk = self.batch_size // self.gradient_steps
+        total_loss = 0.0
 
         self.q_network.train()
-        current_q_values = self.q_network(states)
-        current_q = current_q_values.gather(1, actions.unsqueeze(1)).squeeze(1)
+        for i in range(self.gradient_steps):
+            s  = states[i*chunk : (i+1)*chunk]
+            a  = actions[i*chunk : (i+1)*chunk]
+            r  = rewards[i*chunk : (i+1)*chunk]
+            ns = next_states[i*chunk : (i+1)*chunk]
+            d  = dones[i*chunk : (i+1)*chunk]
 
-        with torch.no_grad():
-            # Double DQN: online net selects action, target net evaluates it
-            best_actions = self.q_network(next_states).argmax(1)
-            next_q = self.target_network(next_states).gather(1, best_actions.unsqueeze(1)).squeeze(1)
-            target_q = (rewards + self.gamma * next_q * (1 - dones)).clamp(-1.5, 1.5)
+            current_q = self.q_network(s).gather(1, a.unsqueeze(1)).squeeze(1)
 
-        loss = F.smooth_l1_loss(current_q, target_q)
+            with torch.no_grad():
+                # Double DQN: online net selects action, target net evaluates it
+                best_actions = self.q_network(ns).argmax(1)
+                next_q = self.target_network(ns).gather(1, best_actions.unsqueeze(1)).squeeze(1)
+                target_q = (r + self.gamma * next_q * (1 - d)).clamp(-1.5, 1.5)
 
-        self.optimizer.zero_grad()
-        loss.backward()
-        torch.nn.utils.clip_grad_norm_(self.q_network.parameters(), max_norm=10.0)
-        self.optimizer.step()
+            loss = F.smooth_l1_loss(current_q, target_q)
+            self.optimizer.zero_grad()
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(self.q_network.parameters(), max_norm=10.0)
+            self.optimizer.step()
+            total_loss += loss.item()
 
-        return loss.item()
+        return total_loss / self.gradient_steps
 
     def _update_target_network(self) -> None:
         """Synchronize target network weights with online network."""

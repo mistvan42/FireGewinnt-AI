@@ -12,6 +12,7 @@
 2. [x] Set up training infrastructure (self-play) (see [training_infrastructure.md](phase2/training_infrastructure.md))
 3. [x] Establish evaluation metrics (see [evaluation_metrics.md](phase2/evaluation_metrics.md))
 4. [x] Fix DQN training instability — Double DQN, grad clipping, Huber loss, LR, target Q clamp (see [dqn_stability.md](phase2/dqn_stability.md))
+5. [x] GPU utilization upgrade — batch_size=128, train_freq=8, gradient_steps, numpy buffer pre-allocation, pin memory; 36-run grid search on lr × target_update_freq × eps_decay_pct × episodes (see [gpu_utilization.md](phase2/gpu_utilization.md))
 
 ### Phase 3: Algorithm Expansion
 1. [ ] Add PPO implementation

@@ -19,6 +19,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--epsilon-decay", type=float, default=0.9992)
     parser.add_argument("--buffer-capacity", type=int, default=10000)
+    parser.add_argument("--batch-size", type=int, default=128)
+    parser.add_argument("--train-freq", type=int, default=8)
+    parser.add_argument("--gradient-steps", type=int, default=1)
+    parser.add_argument("--target-update-freq", type=int, default=1000)
     parser.add_argument("--checkpoint-dir", type=str, default=None)
     return parser.parse_args()
 
@@ -36,6 +40,10 @@ def main() -> None:
         learning_rate=args.lr,
         epsilon_decay=args.epsilon_decay,
         buffer_capacity=args.buffer_capacity,
+        batch_size=args.batch_size,
+        train_freq=args.train_freq,
+        gradient_steps=args.gradient_steps,
+        target_update_freq=args.target_update_freq,
     )
     env = ConnectFourEnv()
 

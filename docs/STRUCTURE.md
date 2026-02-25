@@ -33,6 +33,7 @@ fiergewinnt-ai/
 │
 ├── docs/                          # Project documentation
 │   ├── STRUCTURE.md              # This file - project overview and structure
+│   ├── TODO.md                   # Known issues and deferred work items
 │   ├── plan/                     # Development planning
 │   │   ├── PLAN.md               # Development workflow and milestones
 │   │   └── connect_four_environment.md  # Connect Four environment implementation plan
@@ -84,7 +85,7 @@ fiergewinnt-ai/
 │   └── utils/                    # Utility functions
 │       ├── __init__.py
 │       ├── obs_utils.py         # normalize_obs: symmetric board representation
-│       ├── ( logging_utils.py ) # Training metrics and logging
+│       ├── metrics_utils.py     # MetricsTracker: buffers and exports training/eval CSVs
 │       ├── ( checkpoint_utils.py ) # Model saving/loading
 │       └── ( config_utils.py )  # Configuration management
 │
@@ -94,7 +95,8 @@ fiergewinnt-ai/
 │   └── ( ppo.yaml )             # PPO-specific settings
 │
 ├── experiments/                  # Experiment outputs
-│   └── runs/                    # Training runs: {timestamp}/training.log + checkpoints/
+│   ├── runs/                    # Training runs: {timestamp}/training.log + checkpoints/
+│   └── grid_search/             # Grid search outputs: {timestamp}/{run_name}/checkpoints/ + results.csv + summary.md
 │
 ├── tests/                        # Unit and integration tests
 │   ├── __init__.py
@@ -111,6 +113,8 @@ fiergewinnt-ai/
 │   ├── demo_agents.py            # Agent demonstration and tournaments
 │   ├── play.py                   # Interactive play against AI agents
 │   ├── train.py                  # DQN self-play training entry point
+│   ├── grid_search.py            # 4-axis hyperparameter grid search (lr × target_update_freq × eps_decay_pct × episodes)
+│   ├── plot_metrics.py           # Plot eval win rates from a training run directory
 │   └── ( tournament.py )         # Run agent tournaments
 │
 ├── pyproject.toml               # uv/pip dependency management
