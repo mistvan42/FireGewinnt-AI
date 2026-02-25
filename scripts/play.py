@@ -2,11 +2,19 @@
 
 import argparse
 
+import torch
+
 from src.agents import RandomAgent, HeuristicAgent
 from src.agents.dqn.agent import DQNAgent
-from src.networks.feedforward import FeedforwardQNetwork
+from src.networks import FeedforwardQNetwork, ConvolutionalQNetwork, TransformerQNetwork
 from src.ui.console import ConsoleGame, HumanAgent
 from src.utils.obs_utils import normalize_obs
+
+_NETWORK_CLASSES = {
+    "feedforward": FeedforwardQNetwork,
+    "cnn":         ConvolutionalQNetwork,
+    "transformer": TransformerQNetwork,
+}
 
 
 class _DQNPlayer:
@@ -28,8 +36,10 @@ class _DQNPlayer:
 
 
 def _load_dqn(checkpoint_path: str, player_id: int) -> _DQNPlayer:
-    network = FeedforwardQNetwork()
-    agent = DQNAgent(network, name="DQN")
+    meta = torch.load(checkpoint_path, map_location="cpu")
+    arch = meta.get("arch", "feedforward")
+    network = _NETWORK_CLASSES[arch]()
+    agent = DQNAgent(network, name=arch, arch=arch)
     agent.load(checkpoint_path)
     agent.epsilon = 0.0  # greedy
     return _DQNPlayer(agent, player_id)

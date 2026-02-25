@@ -36,6 +36,7 @@ class DQNAgent(BaseAgent):
         gradient_steps: int = 1,
         target_update_freq: int = 1000,
         device: Optional[str] = None,
+        arch: str = "feedforward",
     ):
         """
         Initialize DQN agent.
@@ -54,6 +55,7 @@ class DQNAgent(BaseAgent):
             gradient_steps: Gradient updates per training call (splits the batch)
             target_update_freq: Steps between target network updates
             device: Device for training ("cpu" or "cuda"), auto-detects if None
+            arch: Network architecture name stored in checkpoints for reconstruction
         """
         assert batch_size % gradient_steps == 0, (
             f"batch_size ({batch_size}) must be divisible by gradient_steps ({gradient_steps})"
@@ -83,6 +85,7 @@ class DQNAgent(BaseAgent):
         self.gradient_steps = gradient_steps
         self.target_update_freq = target_update_freq
 
+        self.arch = arch
         self.steps = 0
         self.rng = np.random.default_rng()
 
@@ -217,6 +220,7 @@ class DQNAgent(BaseAgent):
             path: File path to save agent state
         """
         torch.save({
+            'arch': self.arch,
             'q_network_state_dict': self.q_network.state_dict(),
             'target_network_state_dict': self.target_network.state_dict(),
             'optimizer_state_dict': self.optimizer.state_dict(),

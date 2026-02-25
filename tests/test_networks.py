@@ -2,7 +2,7 @@
 
 import torch
 import pytest
-from src.networks import QNetwork, FeedforwardQNetwork
+from src.networks import QNetwork, FeedforwardQNetwork, ConvolutionalQNetwork, TransformerQNetwork
 
 
 class TestQNetwork:
@@ -138,3 +138,117 @@ class TestFeedforwardQNetwork:
         assert network.network[2].out_features == 128
         assert network.network[4].in_features == 128
         assert network.network[4].out_features == 7
+
+
+class TestConvolutionalQNetwork:
+    """Test CNN Q-network — same shape-contract as feedforward."""
+
+    def test_is_q_network(self):
+        assert isinstance(ConvolutionalQNetwork(), QNetwork)
+
+    def test_forward_single_state(self):
+        net = ConvolutionalQNetwork()
+        q = net(torch.zeros(6, 7))
+        assert q.shape == (7,)
+        assert q.dtype == torch.float32
+
+    def test_forward_single_state_batched(self):
+        net = ConvolutionalQNetwork()
+        q = net(torch.zeros(1, 6, 7))
+        assert q.shape == (1, 7)
+
+    def test_forward_batch(self):
+        net = ConvolutionalQNetwork()
+        q = net(torch.zeros(32, 6, 7))
+        assert q.shape == (32, 7)
+
+    def test_output_finite(self):
+        net = ConvolutionalQNetwork()
+        q = net(torch.randint(0, 3, (6, 7)).float())
+        assert torch.all(torch.isfinite(q))
+
+    def test_batch_consistency(self):
+        net = ConvolutionalQNetwork()
+        net.eval()
+        state = torch.randint(0, 3, (6, 7)).float()
+        with torch.no_grad():
+            q_single = net(state)
+            q_batched = net(state.unsqueeze(0))
+        assert torch.allclose(q_single, q_batched.squeeze(0))
+
+    def test_gradient_flow(self):
+        net = ConvolutionalQNetwork()
+        q = net(torch.zeros(4, 6, 7))
+        q.sum().backward()
+        for p in net.parameters():
+            assert p.grad is not None
+
+    def test_custom_channels(self):
+        net = ConvolutionalQNetwork(channels=(16, 32), head_hidden=64)
+        q = net(torch.zeros(8, 6, 7))
+        assert q.shape == (8, 7)
+
+    def test_two_channel_encoding(self):
+        """Own=1 and opp=2 cells must produce distinct Q-values from empty board."""
+        net = ConvolutionalQNetwork()
+        net.eval()
+        empty = torch.zeros(6, 7)
+        own = torch.zeros(6, 7)
+        own[5, 3] = 1.0
+        opp = torch.zeros(6, 7)
+        opp[5, 3] = 2.0
+        with torch.no_grad():
+            q_empty = net(empty)
+            q_own = net(own)
+            q_opp = net(opp)
+        assert not torch.allclose(q_empty, q_own)
+        assert not torch.allclose(q_own, q_opp)
+
+
+class TestTransformerQNetwork:
+    """Test Transformer Q-network — same shape-contract as feedforward."""
+
+    def test_is_q_network(self):
+        assert isinstance(TransformerQNetwork(), QNetwork)
+
+    def test_forward_single_state(self):
+        net = TransformerQNetwork()
+        q = net(torch.zeros(6, 7))
+        assert q.shape == (7,)
+        assert q.dtype == torch.float32
+
+    def test_forward_single_state_batched(self):
+        net = TransformerQNetwork()
+        q = net(torch.zeros(1, 6, 7))
+        assert q.shape == (1, 7)
+
+    def test_forward_batch(self):
+        net = TransformerQNetwork()
+        q = net(torch.zeros(32, 6, 7))
+        assert q.shape == (32, 7)
+
+    def test_output_finite(self):
+        net = TransformerQNetwork()
+        q = net(torch.randint(0, 3, (6, 7)).float())
+        assert torch.all(torch.isfinite(q))
+
+    def test_batch_consistency(self):
+        net = TransformerQNetwork()
+        net.eval()
+        state = torch.randint(0, 3, (6, 7)).float()
+        with torch.no_grad():
+            q_single = net(state)
+            q_batched = net(state.unsqueeze(0))
+        assert torch.allclose(q_single, q_batched.squeeze(0))
+
+    def test_gradient_flow(self):
+        net = TransformerQNetwork()
+        q = net(torch.zeros(4, 6, 7))
+        q.sum().backward()
+        for p in net.parameters():
+            assert p.grad is not None
+
+    def test_custom_hyperparams(self):
+        net = TransformerQNetwork(d_model=32, nhead=2, num_layers=1, dim_feedforward=64)
+        q = net(torch.zeros(8, 6, 7))
+        assert q.shape == (8, 7)

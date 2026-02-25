@@ -68,8 +68,8 @@ fiergewinnt-ai/
 │   │   ├── __init__.py
 │   │   ├── q_network.py          # Abstract Q-network base class
 │   │   ├── feedforward.py        # Simple MLP networks
-│   │   ├── ( convolutional.py ) # CNN for board patterns
-│   │   └── ( transformer.py )   # Attention-based architecture
+│   │   ├── convolutional.py      # CNN for board patterns (2-channel binary input, 3×3 convs)
+│   │   └── transformer.py        # Attention-based architecture (42-token sequence, encoder)
 │   │
 │   ├── training/                 # Training infrastructure
 │   │   ├── __init__.py
