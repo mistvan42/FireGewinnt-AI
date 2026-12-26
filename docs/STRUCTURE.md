@@ -118,7 +118,7 @@ fiergewinnt-ai/
 │   └── ( tournament.py )         # Run agent tournaments
 │
 ├── pyproject.toml               # uv/pip dependency management
-├── ( README.md )                # Project introduction
+├── README.md                    # Project introduction: goals, techniques, results, next steps
 └── .gitignore
 ```
 
